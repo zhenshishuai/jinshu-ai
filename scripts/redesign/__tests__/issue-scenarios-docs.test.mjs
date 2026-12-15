@@ -13,6 +13,9 @@ const docs = path.join(references, 'issue-scenarios')
 const DOCS = '.claude/skills/verify/references/issue-scenarios'
 const PAGE_DOCS = ['rd-stage-scenarios.md', 'rd-review-scenarios.md', 'baseline-scenarios.md']
 const PLATFORM_NAMES = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }
+// .claude/ 被 .gitignore 排除（私人配置），云端/干净检出上不存在；此时跳过而不是失败。
+const referencesAvailable = fs.existsSync(docs) && PAGE_DOCS.every(doc => fs.existsSync(path.join(references, doc)))
+const itWithDocs = referencesAvailable ? it : it.skip
 
 function tableRows(lines) {
   return lines.filter(line => line.startsWith('| `')).map(line => ({ line, names: [...line.split(' | ')[0].matchAll(/`([^`]+)`/g)].map(([, name]) => name) }))
@@ -38,13 +41,13 @@ function prerequisiteTexts(scenario) {
   return [...Object.keys(env), ...(platform ? [`只在 ${PLATFORM_NAMES[platform]}`] : []), ...(theme ? [`--theme ${theme}`] : [])]
 }
 
-it('issue-scenarios/<短名>.md 表里的每个场景都定义在 <短名>-scenarios.mjs', async () => {
+itWithDocs('issue-scenarios/<短名>.md 表里的每个场景都定义在 <短名>-scenarios.mjs', async () => {
   const misplaced = (await readDocs()).flatMap(({ doc, rows, matching }) =>
     rows.flatMap(({ names }) => names.filter(name => matching(name).length === 0).map(name => `${doc}: ${name}`)))
   assert.deepEqual(misplaced, [])
 })
 
-it('有 issue-scenarios/<短名>.md 的模块，定义的每个场景都在该文件或页面场景表里有说明行', async () => {
+itWithDocs('有 issue-scenarios/<短名>.md 的模块，定义的每个场景都在该文件或页面场景表里有说明行', async () => {
   const pageNames = PAGE_DOCS.flatMap(doc => tableRows(fs.readFileSync(path.join(references, doc), 'utf8').split('\n'))).flatMap(({ names }) => names)
   const undocumented = (await readDocs()).flatMap(({ doc, rows, matching, defined }) => {
     const documented = new Set([...rows, { names: pageNames }].flatMap(({ names }) => names.flatMap(matching)))
@@ -53,7 +56,7 @@ it('有 issue-scenarios/<短名>.md 的模块，定义的每个场景都在该�
   assert.deepEqual(undocumented, [])
 })
 
-it('场景 requires 声明的平台、环境变量、主题都写进说明：写在那一行，全文件场景共有时可写在文件头', async () => {
+itWithDocs('场景 requires 声明的平台、环境变量、主题都写进说明：写在那一行，全文件场景共有时可写在文件头', async () => {
   const missing = []
   for (const { doc, header, rows } of await readDocs()) {
     const perScenario = rows.flatMap(({ scenarios }) => scenarios).map(prerequisiteTexts)

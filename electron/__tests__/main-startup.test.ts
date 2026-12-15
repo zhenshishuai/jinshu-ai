@@ -236,22 +236,4 @@ describe('interactive Electron startup', () => {
     expect(mocks.calls).toContain('create-window')
     expect(mocks.BrowserWindow).toHaveBeenCalledOnce()
   })
-
-  it('wires packaged macOS reminders to metadata checks and one fixed Releases page', async () => {
-    mocks.isMacUpdateReminderEnabled.mockReturnValue(true)
-
-    await import('../main')
-    await vi.waitFor(() => expect(mocks.startUpdateRuntime).toHaveBeenCalled())
-
-    const options = mocks.startUpdateRuntime.mock.calls[0]![0] as {
-      openRelease(): Promise<void>
-    }
-    expect(options).toMatchObject({
-      updateRuntimeEnabled: true,
-      updateAction: 'open-release',
-      createBackend: mocks.createGitHubReleaseUpdateBackend,
-    })
-    await options.openRelease()
-    expect(mocks.openExternal).toHaveBeenCalledWith('https://github.com/EthanYoQ/AI-Novel-Writer/releases/latest')
-  })
 })

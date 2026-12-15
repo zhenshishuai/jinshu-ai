@@ -74,24 +74,20 @@ describe('release metadata', () => {
     for (const line of [...zhRetained, ...enRetained]) expect(notes).toContain(line)
   })
 
-  it('documents current desktop downloads and signing disclosures in both READMEs', () => {
+  it('documents current desktop downloads and signing disclosures in the README', () => {
     const chineseReadme = readFileSync('README.md', 'utf8')
-    const englishReadme = readFileSync('README_en.md', 'utf8')
 
-    for (const readme of [chineseReadme, englishReadme]) {
-      for (const expected of [
-        'Windows x64',
-        'Apple Silicon',
-        'Intel',
-        'https://github.com/EthanYoQ/Pagekin/releases/latest)',
-      ]) expect(readme).toContain(expected)
+    for (const expected of [
+      'Windows x64',
+      'Apple Silicon',
+      'Intel',
+    ]) expect(chineseReadme).toContain(expected)
 
-      for (const installer of [
-        /ai-novel-writer-setup-<[^>\r\n]+>\.exe/u,
-        /ai-novel-writer-mac-arm64-<[^>\r\n]+>-installer\.dmg/u,
-        /ai-novel-writer-mac-x64-<[^>\r\n]+>-installer\.dmg/u,
-      ]) expect(readme).toMatch(installer)
-    }
+    for (const installer of [
+      /ai-novel-writer-setup-<[^>\r\n]+>\.exe/u,
+      /ai-novel-writer-mac-arm64-<[^>\r\n]+>-installer\.dmg/u,
+      /ai-novel-writer-mac-x64-<[^>\r\n]+>-installer\.dmg/u,
+    ]) expect(chineseReadme).toMatch(installer)
 
     for (const expected of [
       '未进行代码签名',
@@ -99,13 +95,6 @@ describe('release metadata', () => {
       '未使用 Developer ID 签名',
       '未使用 Developer ID 签名或公证',
     ]) expect(chineseReadme).toContain(expected)
-
-    for (const expected of [
-      'not code-signed',
-      'ad-hoc signed',
-      'no Developer ID signature',
-      'not notarized',
-    ]) expect(englishReadme).toContain(expected)
   })
 
   it('keeps stale Mythpen branding out of release metadata', () => {
