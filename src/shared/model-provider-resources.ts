@@ -1,5 +1,5 @@
 export const MODEL_PROVIDER_RESOURCE_URLS = {
-  'siliconflow-invite': 'https://cloud.siliconflow.cn/i/klFgdwZa',
+  'siliconflow-invite': 'https://cloud.siliconflow.cn/i/fQtTeAq8',
   'siliconflow-console': 'https://cloud.siliconflow.cn',
   'siliconflow-docs': 'https://docs.siliconflow.cn',
 } as const

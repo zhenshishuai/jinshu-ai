@@ -335,8 +335,8 @@ describe('ProjectBackupPanel', () => {
   const NOT_CLEARED = { success: false, state: 'failed', errorCode: 'CLOUD_BACKUP_LOCAL_STATE_NOT_SAVED' }
   it.each([
     ['清掉了', 'os-backed', { success: true, state: 'unconfigured', affectedBindings: 0 }, CONFLICT_SHOWN],
-    ['也没清掉', 'os-backed', NOT_CLEARED, `${CONFLICT_SHOWN}刚填的密码没能从这台电脑上删掉，仍加密存在书童的数据文件夹里。`],
-    ['也没清掉、密码只记在本次运行里', 'session-only', NOT_CLEARED, `${CONFLICT_SHOWN}刚填的密码没能清掉，还记在书童里，退出书童后就不在了。`],
+    ['也没清掉', 'os-backed', NOT_CLEARED, `${CONFLICT_SHOWN}刚填的密码没能从这台电脑上删掉，仍加密存在锦书的数据文件夹里。`],
+    ['也没清掉、密码只记在本次运行里', 'session-only', NOT_CLEARED, `${CONFLICT_SHOWN}刚填的密码没能清掉，还记在锦书里，退出锦书后就不在了。`],
   ] as const)('绑定确认撞上别处的改动、暂存账号%s：说出绑定刚被改过，没删掉的密码在哪也说清，不露码（#702）', async (_label, persistence, cleared, expected) => {
     const rotatedAccount = { ...ACCOUNT, accountId: 'account-2', persistence }
     invoke.mockImplementation(async (channel: string) => {
@@ -467,12 +467,12 @@ describe('ProjectBackupPanel', () => {
 
     await act(async () => button('从本地存档恢复副本').click())
     expect(container.querySelector('[role="alert"]')?.textContent)
-      .toBe('没有新建副本。所选文件不是完整的书童存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。')
+      .toBe('没有新建副本。所选文件不是完整的锦书存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。')
   })
 
   it.each([
-    ['PORTABLE_ARCHIVE_INVALID', '没有新建副本。所选文件不是完整的书童存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。'],
-    ['PORTABLE_SCHEMA_UNSUPPORTED', '没有新建副本。这个存档来自更新版本的书童。请先升级书童，再点「从本地存档恢复副本」。'],
+    ['PORTABLE_ARCHIVE_INVALID', '没有新建副本。所选文件不是完整的锦书存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。'],
+    ['PORTABLE_SCHEMA_UNSUPPORTED', '没有新建副本。这个存档来自更新版本的锦书。请先升级锦书，再点「从本地存档恢复副本」。'],
     ['PORTABLE_ARCHIVE_TARGET_UNWRITABLE', '所选文件夹写不进去，可能没有权限或磁盘满了，里面可能留下没恢复完的副本文件夹，可以删掉。请换一个文件夹，再点「从本地存档恢复副本」。'],
   ])('从本地存档恢复失败（%s）：说出原因，不露原码（#702）', async (errorCode, expected) => {
     invoke.mockImplementation(async (channel: string) => {

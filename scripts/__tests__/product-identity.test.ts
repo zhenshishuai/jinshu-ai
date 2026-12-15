@@ -42,7 +42,7 @@ describe('product identity used by release scripts', () => {
       expect(resolveWindowsExecutable(legacyOnly)).toBe(join(legacyOnly, 'AI小说作家.exe'))
       writeFileSync(join(legacyOnly, '书童.exe'), '')
       expect(resolveWindowsExecutable(legacyOnly)).toBe(join(legacyOnly, '书童.exe'))
-      expect(resolveWindowsExecutable(join(root, 'missing'))).toBe(join(root, 'missing', '书童.exe'))
+      expect(resolveWindowsExecutable(join(root, 'missing'))).toBe(join(root, 'missing', '锦书AI.exe'))
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
@@ -51,12 +51,13 @@ describe('product identity used by release scripts', () => {
   it('targets the current product name when the run rebuilds over a pre-rename package', () => {
     const root = mkdtempSync(join(tmpdir(), 'ai-novel-product-identity-'))
     try {
-      writeFileSync(join(root, 'AI小说作家.exe'), '')
-      const selected = resolvePackagedWindowsExecutable(root, { freshBuild: true })
-      rmSync(join(root, 'AI小说作家.exe'))
       writeFileSync(join(root, '书童.exe'), '')
-      expect(selected).toBe(join(root, '书童.exe'))
-      expect(existsSync(selected)).toBe(true)
+      const selected = resolvePackagedWindowsExecutable(root, { freshBuild: true })
+      expect(selected).toBe(join(root, '锦书AI.exe'))
+      expect(existsSync(selected)).toBe(false)
+      writeFileSync(join(root, '锦书AI.exe'), '')
+      expect(resolvePackagedWindowsExecutable(root, { freshBuild: true })).toBe(join(root, '锦书AI.exe'))
+      rmSync(join(root, '锦书AI.exe'))
       rmSync(join(root, '书童.exe'))
       writeFileSync(join(root, 'AI小说作家.exe'), '')
       expect(resolvePackagedWindowsExecutable(root, { freshBuild: false })).toBe(join(root, 'AI小说作家.exe'))
@@ -69,29 +70,37 @@ describe('product identity used by release scripts', () => {
     const result = runReleaseMonitorLibrary(`
 $variants = @(Get-AiNovelGateNsisCmdProcessCheckVariants)
 [pscustomobject]@{
-  NewUninstaller = Test-AiNovelGateNsisUninstallerImage -ImagePath 'C:\\app\\Uninstall 书童.exe'
+  NewUninstaller = Test-AiNovelGateNsisUninstallerImage -ImagePath 'C:\\app\\Uninstall 锦书AI.exe'
+  PreviousUninstaller = Test-AiNovelGateNsisUninstallerImage -ImagePath 'C:\\app\\Uninstall 书童.exe'
   OldUninstaller = Test-AiNovelGateNsisUninstallerImage -ImagePath 'C:\\app\\Uninstall AI小说作家.exe'
   OtherUninstaller = Test-AiNovelGateNsisUninstallerImage -ImagePath 'C:\\app\\Uninstall Other.exe'
-  NewSetupTitle = Test-AiNovelGateNsisSetupWindowTitle -Title '书童 Setup  '
+  NewSetupTitle = Test-AiNovelGateNsisSetupWindowTitle -Title '锦书AI Setup  '
+  PreviousSetupTitle = Test-AiNovelGateNsisSetupWindowTitle -Title '书童 Setup'
   OldSetupTitle = Test-AiNovelGateNsisSetupWindowTitle -Title 'AI小说作家 Setup'
   OtherSetupTitle = Test-AiNovelGateNsisSetupWindowTitle -Title 'Other Setup'
   OldExeInRoot = Test-AiNovelGateProductExecutableInRoot -ExecutablePath 'D:\\e2e\\installed-app\\AI小说作家.exe' -InstallRoot 'D:\\e2e\\installed-app'
-  NewExeInRoot = Test-AiNovelGateProductExecutableInRoot -ExecutablePath 'D:\\e2e\\installed-app\\书童.exe' -InstallRoot 'D:\\e2e\\installed-app'
+  PreviousExeInRoot = Test-AiNovelGateProductExecutableInRoot -ExecutablePath 'D:\\e2e\\installed-app\\书童.exe' -InstallRoot 'D:\\e2e\\installed-app'
+  NewExeInRoot = Test-AiNovelGateProductExecutableInRoot -ExecutablePath 'D:\\e2e\\installed-app\\锦书AI.exe' -InstallRoot 'D:\\e2e\\installed-app'
   OtherExeInRoot = Test-AiNovelGateProductExecutableInRoot -ExecutablePath 'D:\\e2e\\installed-app\\Other.exe' -InstallRoot 'D:\\e2e\\installed-app'
   CmdVariantNames = @($variants | ForEach-Object { $_.FilterFileName + '|' + $_.FilterArguments })
 } | ConvertTo-Json -Compress
 `)
     expect(result).toEqual({
       NewUninstaller: true,
+      PreviousUninstaller: true,
       OldUninstaller: true,
       OtherUninstaller: false,
       NewSetupTitle: true,
+      PreviousSetupTitle: true,
       OldSetupTitle: true,
       OtherSetupTitle: false,
       OldExeInRoot: true,
+      PreviousExeInRoot: true,
       NewExeInRoot: true,
       OtherExeInRoot: false,
       CmdVariantNames: [
+        'find.exe|  "锦书AI.exe"',
+        'findstr.exe|  /B /I /C:"\\"锦书AI.exe\\""',
         'find.exe|  "书童.exe"',
         'findstr.exe|  /B /I /C:"\\"书童.exe\\""',
         'find.exe|  "AI小说作家.exe"',

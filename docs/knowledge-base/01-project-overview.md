@@ -2,7 +2,7 @@
 
 ## 产品定位
 
-Pagekin（中文名"书童"，原名 AI Novel Writer）是本地优先（local-first）的桌面小说创作工作台，GPL-3.0，支持 Windows x64、macOS Apple Silicon（arm64）与 Intel（x64）。应用本身不提供或托管模型，作者自行接入模型服务。
+SilkLetter（中文名"锦书AI"，原名书童/Pagekin，更早为 AI Novel Writer）是本地优先（local-first）的桌面小说创作工作台，GPL-3.0，支持 Windows x64、macOS Apple Silicon（arm64）与 Intel（x64）。应用本身不提供或托管模型，作者自行接入模型服务。
 
 - 工作链路：书房 → 设定 → 架构 → 蓝图 → 正文 → 审稿 → 修稿 → 定稿 → 导出。批量写作单次最多 10 章，总章节数无硬限制。
 - 能力范围：作品库、设定与世界构建、章节蓝图、单章生成与 AI 审稿、差异修稿、定稿提交、剧情树、叙事线索、知识库、版本历史、Markdown/纯文本导出、本地与 WebDAV 备份、参考小说拆解与模仿、续写与改写。

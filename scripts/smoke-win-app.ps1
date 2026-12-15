@@ -260,7 +260,7 @@ function Test-AiNovelVisibleMainWindow {
   if ([string]::IsNullOrWhiteSpace($title)) {
     return $false
   }
-  foreach ($productTitle in @('书童', 'Pagekin', 'AI小说作家', 'AI Novel Writer')) {
+  foreach ($productTitle in @('锦书AI', 'SilkLetter', '书童', 'Pagekin', 'AI小说作家', 'AI Novel Writer')) {
     if ($title.IndexOf($productTitle, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
       return $true
     }
@@ -920,7 +920,7 @@ function Get-AiNovelInstalledVersion {
 }
 
 function Get-AiNovelProductNames {
-  return @('书童', 'AI小说作家')
+  return @('锦书AI', '书童', 'AI小说作家')
 }
 
 function Get-AiNovelProductExecutableNames {

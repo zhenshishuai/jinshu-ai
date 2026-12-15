@@ -316,7 +316,7 @@ Object.assign(CCH_SCENARIOS, {
     await stage.openAfterRestart(page, BOOK)
     await stage.openSettings(page)
     const zh = await restoreOnce(context, archive, parent, 'alert',
-      /^没有新建副本。所选文件不是完整的书童存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。$/u)
+      /^没有新建副本。所选文件不是完整的锦书存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。$/u)
     assert.deepEqual(fs.readdirSync(parent), [], '没有留下副本或暂存')
     await shoot('ec-4-restore-not-archive')
     return { zh }

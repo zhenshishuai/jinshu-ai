@@ -71,7 +71,7 @@ export const F685_SCENARIOS = {
     assert.deepEqual(before.map(win => win.focused), [false], '屏外窗口不在前台')
     assert.deepEqual({ switchedOff, switchedOn }, { switchedOff: true, switchedOn: true }, '开关能关能开')
     assert.deepEqual(afterReview, [], '关掉时审稿结束不发')
-    assert.deepEqual(afterFinalize, [{ title: '第 4 章定稿完成', body: '回到书童查看结果。' }], '打开后定稿结束时主进程发了一条通知')
+    assert.deepEqual(afterFinalize, [{ title: '第 4 章定稿完成', body: '回到锦书查看结果。' }], '打开后定稿结束时主进程发了一条通知')
     return { before, switchedOff, afterReview, switchedOn, afterFinalize }
   } },
 
@@ -97,7 +97,7 @@ export const F685_SCENARIOS = {
     const steps = await chapterView.postProcessSteps(page)
     await shoot('f685-finalize-kb-failed')
     assert.equal(steps.find(step => step.label === '导入知识库')?.state, 'failed', '导入知识库失败')
-    assert.deepEqual(notices, [{ title: '第 4 章已定稿，有一步没完成', body: '回到书童查看并重试。' }], '正文已定稿、后处理有一步失败时如实写没完成')
+    assert.deepEqual(notices, [{ title: '第 4 章已定稿，有一步没完成', body: '回到锦书查看并重试。' }], '正文已定稿、后处理有一步失败时如实写没完成')
     return { notices, steps }
   } },
 

@@ -537,7 +537,7 @@
   width: 34px;
   height: 38px;
   background: var(--frame);
-  mask: url("../../../assets/brand/pagekin-mark.svg") center / contain no-repeat;
+  mask: url("../../../assets/brand/silkletter-mark.svg") center / contain no-repeat;
 }
 
 .stage-set-about-name {

@@ -34,7 +34,7 @@
   width: 15px;
   height: 16px;
   background: var(--frame);
-  mask: url("../../../assets/brand/pagekin-mark.svg") center / contain no-repeat;
+  mask: url("../../../assets/brand/silkletter-mark.svg") center / contain no-repeat;
 }
 
 .stage-topbar .stage-work-title {

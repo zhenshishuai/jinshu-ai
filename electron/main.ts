@@ -3,17 +3,7 @@ import { registerIPCHandlers } from './ipc-handlers'
 import { registerMCPHandlers } from './mcp/mcp-ipc-bridge'
 import { mainT } from './i18n'
 import { registerUpdateController } from './controllers/update-controller'
-import { createElectronUpdaterBackend } from './services/electron-updater-adapter'
-import {
-  GITHUB_LATEST_RELEASE_PAGE,
-  createGitHubReleaseUpdateBackend,
-} from './services/github-release-update-backend'
 import { GlobalConfigUpdatePreferencesStore } from './services/update-preferences-store'
-import {
-  hasWindowsUpdateConfiguration,
-  isMacUpdateReminderEnabled,
-  isWindowsUpdateRuntimeEnabled,
-} from './services/update-runtime'
 import { startUpdateRuntime } from './services/update-startup'
 import {
   claimReleaseVectorSmokeInvocation,
@@ -250,21 +240,11 @@ app.whenReady().then(async () => {
   registerMCPHandlers()
   startupHasSettled = true
   createWindow()
-  const windowsUpdateEnabled = isWindowsUpdateRuntimeEnabled(app.isPackaged, VITE_DEV_SERVER_URL)
-  const macUpdateReminderEnabled = isMacUpdateReminderEnabled(app.isPackaged, VITE_DEV_SERVER_URL)
-  const updateRuntimeEnabled = windowsUpdateEnabled || macUpdateReminderEnabled
-  const updateConfiguration = windowsUpdateEnabled && !hasWindowsUpdateConfiguration()
-    ? 'missing'
-    : 'available'
+  // 内部分发：更新运行时永久禁用。任何环境下都不自动检查、不提供下载与安装，
+  // update:* IPC 通道全部落到空操作后端（createDisabledUpdateBackend）。
   startUpdateRuntime({
-    updateRuntimeEnabled,
-    updateConfiguration,
+    updateRuntimeEnabled: false,
     currentVersion: app.getVersion(),
-    updateAction: windowsUpdateEnabled ? 'download' : 'open-release',
-    openRelease: () => shell.openExternal(GITHUB_LATEST_RELEASE_PAGE),
-    createBackend: windowsUpdateEnabled
-      ? createElectronUpdaterBackend
-      : createGitHubReleaseUpdateBackend,
     createPreferences: () => new GlobalConfigUpdatePreferencesStore(),
     registerController: updateService => {
       registerUpdateController(updateService, { ipc: { handle }, publish: publishUpdateState })

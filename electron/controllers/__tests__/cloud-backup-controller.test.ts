@@ -1061,13 +1061,13 @@ describe('云备份报错说出真正的原因（#702）', () => {
     code: 'ENOSPC', syscall: 'write', ...(file ? { path: file } : {}),
   })
 
-  it('书童数据文件夹盘满、建不了暂存目录：说数据文件夹写不进，不说意外错误', async () => {
+  it('锦书数据文件夹盘满、建不了暂存目录：说数据文件夹写不进，不说意外错误', async () => {
     const f = fixture()
     vi.spyOn(fs, 'mkdtempSync').mockImplementation(() => { throw diskFull() })
 
     const result = await backup(f)
 
-    expect(zh(result)).toBe('作品没有改动。书童的数据文件夹写不进去，可能磁盘满了或没有权限。请腾出磁盘空间，再试一次。')
+    expect(zh(result)).toBe('作品没有改动。锦书的数据文件夹写不进去，可能磁盘满了或没有权限。请腾出磁盘空间，再试一次。')
     expect(f.deps.exportPortableProject).not.toHaveBeenCalled()
   })
 
@@ -1098,7 +1098,7 @@ describe('云备份报错说出真正的原因（#702）', () => {
     code, ...(file ? { path: file } : {}),
   })
 
-  it.each(['EACCES', 'EPERM', 'EROFS'])('书童数据文件夹没有写权限（%s）：建暂存目录、打包、下载都说数据文件夹写不进', async code => {
+  it.each(['EACCES', 'EPERM', 'EROFS'])('锦书数据文件夹没有写权限（%s）：建暂存目录、打包、下载都说数据文件夹写不进', async code => {
     const mkdtemp = fixture()
     vi.spyOn(fs, 'mkdtempSync').mockImplementationOnce(() => { throw denied(code) })
     expect(zh(await backup(mkdtemp))).toContain('数据文件夹写不进去')
@@ -1123,13 +1123,13 @@ describe('云备份报错说出真正的原因（#702）', () => {
     expect(result).toMatchObject({ errorCode: 'CLOUD_BACKUP_ARCHIVE_FAILED', failure: { code: 'CLOUD_BACKUP_ARCHIVE_FAILED' } })
   })
 
-  it('云端世代来自更新版本的书童：说先升级，没有新建副本', async () => {
+  it('云端世代来自更新版本的锦书：说先升级，没有新建副本', async () => {
     const f = fixture()
     vi.mocked(f.deps.restorePortableProject).mockRejectedValue(new PortableProjectArchiveError('PORTABLE_SCHEMA_UNSUPPORTED'))
 
     const result = await restoreCopy(f)
 
-    expect(zh(result)).toBe('没有新建副本。这个云端世代来自更新版本的书童。请先升级书童，再点「恢复所选云端世代为副本」。')
+    expect(zh(result)).toBe('没有新建副本。这个云端世代来自更新版本的锦书。请先升级锦书，再点「恢复所选云端世代为副本」。')
   })
 
   it.each([

@@ -117,5 +117,16 @@
     "@lancedb/lancedb-darwin-arm64": "0.22.3",
     "@lancedb/lancedb-darwin-x64": "0.22.3",
     "@lancedb/lancedb-win32-x64-msvc": "0.22.3"
+  },
+  "pnpm": {
+    "supportedArchitectures": {
+      "os": [
+        "darwin"
+      ],
+      "cpu": [
+        "x64",
+        "arm64"
+      ]
+    }
   }
 }

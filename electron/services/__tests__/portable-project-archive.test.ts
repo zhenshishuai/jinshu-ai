@@ -140,7 +140,7 @@ describe('portable project archive', () => {
       .rejects.toThrow('PORTABLE_ARCHIVE_LIMIT_EXCEEDED')
   })
 
-  it('更新版本书童导出的存档：报版本不支持，不说存档坏了（#702）', async () => {
+  it('更新版本锦书导出的存档：报版本不支持，不说存档坏了（#702）', async () => {
     const root = temporaryRoot()
     const bytes = Buffer.from('第一章')
     const archivePath = writeArchive(root, archiveWith([{ name: 'chapter.txt', bytes }],

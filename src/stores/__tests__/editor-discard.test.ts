@@ -23,10 +23,8 @@ import {
   CONFIG_DRAFT_TAB,
   getProjectEditorDraft,
   parseProjectEditorDraftLedger,
-  setProjectEditorDraft,
 } from '../project-editor-draft-ledger'
 import { getCharacterDraftRenames } from '../character-rename-ledger'
-import { discardChangesThenRequestInstall } from '../../components/updates/update-install-discard'
 
 const { invoke, invokeWithProjectSession } = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -316,146 +314,6 @@ describe('editor discard semantics', () => {
       useEditorStore.getState().tabs,
       useEditorStore.getState().draftLedgers,
     )).toBe(1)
-  })
-
-  it('discards current-project tabs and ledgers before requesting install, and stays discarded on failure', async () => {
-    useCharacterStore.getState().renameCharacter('id:旧名', '新名')
-    useProjectStore.getState().updateNovelConfig({ coreOutline: 'A 未保存' })
-    let chapterLedger = updateChapterCardProjectDraft(
-      createEmptyChapterCardDraftLedger(),
-      project('A').path,
-      [chapter(1, 'A 未保存')],
-      new Set([1]),
-    )
-    chapterLedger = updateChapterCardProjectDraft(
-      chapterLedger,
-      project('B').path,
-      [chapter(1, 'B 未保存')],
-      new Set([1]),
-    )
-    const characterLedger = setProjectEditorDraft(
-      parseProjectEditorDraftLedger<CharacterCard[]>(
-        useEditorStore.getState().draftLedgers[CHARACTER_DRAFT_TAB.id],
-      ),
-      project('B').path,
-      [character('角色 B')],
-      [character('角色 B', 'B 未保存')],
-    )
-    const configLedger = setProjectEditorDraft(
-      parseProjectEditorDraftLedger<ProjectData['novelConfig']>(
-        useEditorStore.getState().draftLedgers[CONFIG_DRAFT_TAB.id],
-      ),
-      project('B').path,
-      project('B').novelConfig,
-      { ...project('B').novelConfig, coreOutline: 'B 未保存' },
-    )
-    useEditorStore.setState((state) => ({
-      draftLedgers: {
-        ...state.draftLedgers,
-        [CHARACTER_DRAFT_TAB.id]: JSON.stringify(characterLedger),
-        [CONFIG_DRAFT_TAB.id]: JSON.stringify(configLedger),
-        [CHAPTER_CARD_TAB_ID]: JSON.stringify(chapterLedger),
-      },
-      tabs: [
-        {
-          id: 'arch-a',
-          name: '故事前提 A',
-          type: 'arch-file',
-          projectKey: project('A').path,
-          content: 'A 未保存',
-          savedContent: 'A 已保存',
-          dirty: true,
-        },
-        {
-          id: 'pinned-a',
-          name: '固定架构 A',
-          type: 'arch-file',
-          projectKey: project('A').path,
-          content: 'A 未保存固定',
-          savedContent: 'A 已保存固定',
-          dirty: true,
-          pinned: true,
-        },
-        {
-          id: 'arch-b',
-          name: '故事前提 B',
-          type: 'arch-file',
-          projectKey: project('B').path,
-          content: 'B 未保存',
-          savedContent: 'B 已保存',
-          dirty: true,
-        },
-      ],
-      activeTabId: 'arch-a',
-    }))
-    const requestInstall = vi.fn(async () => {
-      expect(useCharacterStore.getState().characters[0]?.name).toBe('旧名')
-      expect(useProjectStore.getState().currentProject?.novelConfig.coreOutline).toBe('已保存 A')
-      expect(getChapterCardProjectDraft(
-        parseChapterCardDraftLedger(useEditorStore.getState().draftLedgers[CHAPTER_CARD_TAB_ID]),
-        project('A').path,
-      )).toBeUndefined()
-      expect(countUnsavedEditorItems(
-        useEditorStore.getState().tabs,
-        useEditorStore.getState().draftLedgers,
-      )).toBe(0)
-      expect(useEditorStore.getState().tabs.find(tab => tab.id === 'arch-a')).toBeUndefined()
-      expect(useEditorStore.getState().tabs.find(tab => tab.id === 'pinned-a')).toMatchObject({
-        content: 'A 已保存固定',
-        dirty: false,
-      })
-      throw new Error('安装请求失败')
-    })
-
-    await expect(discardChangesThenRequestInstall(requestInstall))
-      .rejects.toThrow('安装请求失败')
-
-    expect(requestInstall).toHaveBeenCalledOnce()
-    expect(useEditorStore.getState().tabs.find(tab => tab.id === 'arch-a')).toBeUndefined()
-    expect(useEditorStore.getState().tabs.find(tab => tab.id === 'arch-b')).toBeUndefined()
-    expect(countUnsavedEditorItems(
-      useEditorStore.getState().tabs,
-      useEditorStore.getState().draftLedgers,
-    )).toBe(0)
-  })
-
-  it('discards every counted item without a current project, including corrupt hidden ledgers', async () => {
-    useProjectStore.setState({ currentProject: null })
-    useEditorStore.setState({
-      tabs: [
-        { id: 'legacy-dirty', name: '未归属草稿', type: 'chapter', dirty: true },
-      ],
-      activeTabId: 'legacy-dirty',
-      draftLedgers: {
-        [CHARACTER_DRAFT_TAB.id]: 'corrupt character ledger',
-        [CONFIG_DRAFT_TAB.id]: 'corrupt config ledger',
-        [CHAPTER_CARD_TAB_ID]: JSON.stringify(updateChapterCardProjectDraft(
-          createEmptyChapterCardDraftLedger(),
-          project('B').path,
-          [chapter(2, 'B 隐藏草稿')],
-          new Set([2]),
-        )),
-      },
-    })
-    expect(countUnsavedEditorItems(
-      useEditorStore.getState().tabs,
-      useEditorStore.getState().draftLedgers,
-    )).toBe(4)
-    const requestInstall = vi.fn(async () => {
-      expect(countUnsavedEditorItems(
-        useEditorStore.getState().tabs,
-        useEditorStore.getState().draftLedgers,
-      )).toBe(0)
-      throw new Error('仍未退出')
-    })
-
-    await expect(discardChangesThenRequestInstall(requestInstall)).rejects.toThrow('仍未退出')
-    expect(useEditorStore.getState().tabs).toEqual([])
-    expect(useEditorStore.getState().activeTabId).toBeNull()
-    expect(countUnsavedEditorItems(
-      useEditorStore.getState().tabs,
-      useEditorStore.getState().draftLedgers,
-    )).toBe(0)
   })
 
   it('can discard all current-project changes directly without touching another project', () => {

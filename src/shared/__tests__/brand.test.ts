@@ -13,22 +13,23 @@ const visibleBrandSurfaces = [
 const legacyNamePattern = new RegExp('\\bVe' + 'la\\b')
 const legacyHiddenDirPattern = new RegExp('\\.' + 've' + 'la(?!API)', 'i')
 const legacyPrefixPattern = new RegExp('ve' + 'la-', 'i')
-const formerNamePattern = /AI ?小说作家|AI Novel Writer/
+const formerNamePattern = /AI ?小说作家|AI Novel Writer|书童|Pagekin/
 
 describe('APP_BRAND', () => {
-  it('uses 书童 / Pagekin visible product language', () => {
-    expect(APP_BRAND.zhName).toBe('书童')
-    expect(APP_BRAND.enName).toBe('Pagekin')
-    expect(APP_BRAND.shortName).toBe('书童')
+  it('uses 锦书AI / SilkLetter visible product language', () => {
+    expect(APP_BRAND.zhName).toBe('锦书AI')
+    expect(APP_BRAND.enName).toBe('SilkLetter')
+    expect(APP_BRAND.shortName).toBe('锦书')
     expect(Object.values(APP_BRAND).join(' ')).not.toMatch(legacyNamePattern)
   })
 
-  it('原名与旧版实际发布的产品名逐字一致', () => {
-    const lastReleasedProductName = 'AI小说作家'
-    const legacyNames = readFileSync(resolve(process.cwd(), 'scripts/product-identity.mjs'), 'utf8')
+  it('品牌不含旧名沿革字段，产品身份登记含新名与历代旧名', () => {
+    const identity = readFileSync(resolve(process.cwd(), 'scripts/product-identity.mjs'), 'utf8')
 
-    expect(APP_BRAND.formerZhName).toBe(lastReleasedProductName)
-    expect(legacyNames).toContain(`const LEGACY_PRODUCT_NAME = '${lastReleasedProductName}'`)
+    expect(APP_BRAND).not.toHaveProperty('formerZhName')
+    expect(APP_BRAND).not.toHaveProperty('formerEnName')
+    expect(identity).toContain(`export const PRODUCT_NAME = '${APP_BRAND.zhName}'`)
+    expect(identity).toContain(`const LEGACY_PRODUCT_NAME = 'AI小说作家'`)
   })
 
   it('does not expose legacy product naming in visible brand surfaces', () => {

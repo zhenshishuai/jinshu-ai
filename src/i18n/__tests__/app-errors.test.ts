@@ -461,7 +461,7 @@ describe('archiveFailureMessage', () => {
     ['export', 'PORTABLE_ARCHIVE_PUBLISH_UNSUPPORTED', '作品没有改动。所选位置（常见于 U 盘、网络盘）存不了存档。请再点「导出本地存档」存到本机文件夹，再复制过去。'],
     ['export', 'PORTABLE_ARCHIVE_TARGET_UNWRITABLE', '作品没有改动。所选位置写不进去，可能没有权限或磁盘满了。请再点「导出本地存档」，换一个位置。'],
     ['export', 'PORTABLE_EXPORT_FAILED', '作品没有改动。导出时出了意外错误，存档没有生成。请再点「导出本地存档」；还不行，请把这条提示反馈给我们。'],
-    ['restore', 'PORTABLE_RESTORE_INVALID', '没有新建副本。所选文件不是完整的书童存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。'],
+    ['restore', 'PORTABLE_RESTORE_INVALID', '没有新建副本。所选文件不是完整的锦书存档，可能坏了或没下载完。请换一个存档，再点「从本地存档恢复副本」。'],
     ['restore', 'PORTABLE_ARCHIVE_TARGET_UNWRITABLE', '所选文件夹写不进去，可能没有权限或磁盘满了，里面可能留下没恢复完的副本文件夹，可以删掉。请换一个文件夹，再点「从本地存档恢复副本」。'],
     ['restore', 'PORTABLE_RESTORE_UNSAFE_TARGET', '所选文件夹没法安全写入，里面可能留下没恢复完的副本文件夹，可以删掉。请换一个文件夹，再点「从本地存档恢复副本」。'],
     ['restore', 'PORTABLE_GRANT_INVALID', '没有新建副本。选好的存档或文件夹已失效。请再点「从本地存档恢复副本」重新选。'],

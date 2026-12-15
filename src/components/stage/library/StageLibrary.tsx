@@ -13,7 +13,6 @@ import { Menu, type MenuGroupSpec } from '../../ui/Menu'
 import { Notice } from '../../ui/Notice'
 import { InkDialog } from '../InkDialog'
 import ModelMissingNotice from '../ModelMissingNotice'
-import { LibraryUpdateCard } from '../StageUpdate'
 import { useModelMissing } from '../use-model-missing'
 import { useStageView } from '../use-stage-work'
 import BookOverview from './BookOverview'
@@ -90,7 +89,6 @@ function EmptyLibrary({ modelMissing }: { modelMissing: boolean }) {
       <div className="stage-library-empty-notes">
         <LegacyImportNotice />
         {modelMissing && <ModelMissingNotice />}
-        <LibraryUpdateCard />
       </div>
     </div>
   )
@@ -218,7 +216,6 @@ export default function StageLibrary() {
         <aside className="stage-lib-aside" aria-label={text('作品概览', 'Book overview', '作品の概要')}>
           {overviewCard}
           {modelMissing && <ModelMissingNotice />}
-          <LibraryUpdateCard />
         </aside>
       )}
 

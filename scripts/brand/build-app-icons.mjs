@@ -1,4 +1,4 @@
-// 从 docs/assets/brand/pagekin-icon.svg 生成 build/ 下的应用图标：icon.ico（Windows）、icon.icns（macOS）、icon.png（窗口图标）。
+// 从 docs/assets/brand/silkletter-icon.svg 生成 build/ 下的应用图标：icon.ico（Windows）、icon.icns（macOS）、icon.png（窗口图标）。
 // 在 Electron 的离屏窗口里按每个尺寸直接栅格化矢量图，小尺寸不靠缩放大图，边缘更干净。
 // 用法：npx electron scripts/brand/build-app-icons.mjs（失败时打印原因并以退出码 1 结束，不写任何图标）
 import { Buffer } from 'node:buffer'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { app, BrowserWindow } from 'electron'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const svg = readFileSync(path.join(root, 'docs/assets/brand/pagekin-icon.svg'), 'utf8')
+const svg = readFileSync(path.join(root, 'docs/assets/brand/silkletter-icon.svg'), 'utf8')
 
 const MAC_CONTENT_RATIO = 824 / 1024
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]

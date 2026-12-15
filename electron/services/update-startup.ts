@@ -11,7 +11,8 @@ export interface UpdateStartupDependencies {
   updateAction?: UpdateServiceOptions['updateAction']
   openRelease?: UpdateServiceOptions['openRelease']
   currentVersion: string
-  createBackend(): UpdateBackend
+  /** 更新运行时禁用（updateRuntimeEnabled=false）时可省略；省略时始终使用空操作后端。 */
+  createBackend?(): UpdateBackend
   createPreferences(): UpdatePreferencesStore
   registerController(service: UpdateService): void
   reportFailure(operation: string, error: unknown): void
@@ -32,11 +33,15 @@ export function startUpdateRuntime(dependencies: UpdateStartupDependencies): voi
   const updateConfiguration = dependencies.updateConfiguration ?? 'available'
 
   if (dependencies.updateRuntimeEnabled && updateConfiguration === 'available') {
-    try {
-      updater = dependencies.createBackend()
-      isPackagedRuntime = true
-    } catch (error) {
-      dependencies.reportFailure('初始化更新器', error)
+    if (!dependencies.createBackend) {
+      dependencies.reportFailure('初始化更新器', new Error('更新运行时已启用但未提供 backend'))
+    } else {
+      try {
+        updater = dependencies.createBackend()
+        isPackagedRuntime = true
+      } catch (error) {
+        dependencies.reportFailure('初始化更新器', error)
+      }
     }
   } else if (dependencies.updateRuntimeEnabled) {
     isPackagedRuntime = true

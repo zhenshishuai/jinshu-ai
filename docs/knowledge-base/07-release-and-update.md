@@ -26,7 +26,7 @@
 
 链路：清理输出 → typecheck → clang 编译 `electron/security/darwin-safe-file-system.m`（仅 mac）→ vite 构建（渲染 + 主进程 + preload）→ 向量冒烟 → electron-builder 打包签名。
 
-产物在 `release/<版本>/`：`mac/书童.app` 为应用本体，`*-installer.dmg` 为安装包。仅重打包可用 `npx electron-builder --mac --x64 --publish never`。
+产物在 `release/<版本>/`：`mac/锦书AI.app` 为应用本体，`*-installer.dmg` 为安装包。仅重打包可用 `npx electron-builder --mac --x64 --publish never`。
 
 > **权限提示**：DMG 阶段调用 `hdiutil`，受限沙盒环境可能报 `[safe-delete] broker denied delete` 或 `os error 2`，需换用具备完整磁盘权限的终端执行（见 `docs/local-dev-ops-manual.zh.md` 第六节）。
 
@@ -46,4 +46,4 @@
 
 ## 相关决定
 
-ADR-0006（初版方案，已被取代）、ADR-0016（三目标）、ADR-0022（产品名"书童"保留旧标识）、ADR-0033（发布资格与晋升脚本）、ADR-0034（CI 工作流约定）、ADR-0035（仓库护栏与产物检查脚本）、ADR-0039（Windows 发布门禁进程监控）。
+ADR-0006（初版方案，已被取代）、ADR-0016（三目标）、ADR-0022（产品显示名变更不迁移数据目录与升级定位；现行名"锦书AI"，历代旧名"书童"、"AI小说作家"保留识别）、ADR-0033（发布资格与晋升脚本）、ADR-0034（CI 工作流约定）、ADR-0035（仓库护栏与产物检查脚本）、ADR-0039（Windows 发布门禁进程监控）。
