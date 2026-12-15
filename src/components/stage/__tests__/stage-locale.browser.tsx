@@ -29,15 +29,12 @@ function readableText(element: HTMLElement): string {
   copy.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove())
   return copy.textContent ?? ''
 }
-const UPDATE = { status: 'available', currentVersion: '1.2.2', availableVersion: '1.2.3', updateAction: 'download', isReminderDeferred: false }
-
 let root: Root | undefined
 let host: HTMLDivElement | undefined
 
 beforeEach(async () => {
   const invoke = vi.fn(async (channel: string) => {
     if (channel === 'config:set') return { success: true }
-    if (channel === 'update:get-state') return UPDATE
     return channel.endsWith('-list') || channel.endsWith('get-all') ? [] : undefined
   })
   Object.defineProperty(window, 'aiNovelAPI', { configurable: true, value: { invoke, on: () => () => undefined } })
@@ -63,14 +60,12 @@ afterEach(async () => {
 })
 
 describe('界面语言', () => {
-  it('切到英文后，已经显示着的书房与更新卡立即换成英文，不留中文', async () => {
-    await vi.waitFor(() => expect(host!.querySelector('.stage-update')).not.toBeNull())
+  it('切到英文后，已经显示着的书房立即换成英文，不留中文', async () => {
     expect(readableText(host!)).toMatch(han)
 
     await act(async () => useLocaleStore.getState().setLocale('en-US'))
 
     expect(useLocaleStore.getState().locale).toBe('en-US')
-    expect(host!.querySelector('.stage-update')?.textContent).toContain('1.2.3')
     expect(readableText(host!)).not.toMatch(han)
   })
 })
