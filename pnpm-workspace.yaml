@@ -21,8 +21,10 @@ overrides:
   'ws@8.20.0': 8.21.3
 
 supportedArchitectures:
+  # darwin=本地/云 macOS 构建；win32=Windows 云构建（GitHub Actions）需要安装 rolldown/esbuild 等 win32 原生绑定，缺失会导致 vitest 启动报 "Cannot find native binding"
   os:
     - darwin
+    - win32
   cpu:
     - x64
     - arm64
